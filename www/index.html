@@ -1,0 +1,18 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chalo Chai Pr Buzz</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><style>body{font-family:system-ui;margin:0;background:#fff7ed;color:#431407}main{max-width:520px;margin:auto;padding:20px}button,input,select{font-size:18px;padding:14px;border-radius:14px;border:1px solid #fdba74;width:100%;margin:6px 0;box-sizing:border-box}.buzz{background:#ea580c;color:#fff;font-size:28px;font-weight:800;border:0}.card{background:#fff;padding:16px;border-radius:18px;margin:12px 0;box-shadow:0 2px 12px #0001}#incoming{display:none;position:fixed;inset:0;background:#ea580c;color:#fff;text-align:center;padding:40px 20px;z-index:9}#incoming button{background:#fff;color:#9a3412;font-weight:700}@media(prefers-color-scheme:dark){body{background:#1c1917;color:#ffedd5}.card{background:#292524}}</style></head>
+<body><main><h1>☕🔔 Chalo Chai Pr</h1><p>Ek tap BUZZ, dost ke phone par reminder. No WhatsApp.</p>
+<div class="card"><label>Tumhara naam</label><input id="me" placeholder="Akshay"><label>Circle code</label><input id="circle" placeholder="chai-circle"><button onclick="saveMe()">Join Circle</button><p id="status"></p></div>
+<div class="card"><h2>Dost add karo</h2><input id="friend" placeholder="Dost ka naam"><button onclick="addFriend()">Add Dost</button><div id="list"></div></div>
+<div class="card"><label>Break type</label><select id="type"><option>Chai</option><option>Chai + Sutta</option><option>Coffee</option></select><input id="msg" placeholder="Tapri par aa ja"><button class="buzz" onclick="buzz()">BUZZ 🔔</button><p id="sent"></p><button onclick="incoming()">Test incoming buzz dekho</button></div>
+<p><small>Note: Real dost-to-dost push ke liye backend/FCM chahiye. Ye MVP local demo + APK shell hai.</small></p></main>
+<div id="incoming"><h1>☕ Chalo chai pr!</h1><p id="inmsg"></p><button onclick="reply('Aa raha hu')">Aa raha hu</button><button onclick="reply('5 min')">5 min</button><button onclick="reply('Abhi nahi')">Abhi nahi</button></div>
+<script>
+let friends=JSON.parse(localStorage.friends||'[]'),selected='';
+function render(){list.innerHTML=friends.map((f,i)=>`<button onclick="selected='${f}';status.textContent='Selected: ${f}'">${f} ${selected==f?'✓':''}</button>`).join('')||'Abhi dost nahi hai';localStorage.friends=JSON.stringify(friends)}
+function saveMe(){localStorage.me=me.value;localStorage.circle=circle.value;status.textContent='Joined: '+me.value+' / '+circle.value}
+function addFriend(){if(friend.value){friends.push(friend.value);friend.value='';render()}}
+function buzz(){if(!selected)return alert('Pehle dost chuno');navigator.vibrate&&navigator.vibrate([200,100,200]);sent.textContent='Buzz gaya '+selected+' ko: '+type.value+' — '+msg.value;new AudioContext().resume()}
+function incoming(){inmsg.textContent=(localStorage.me||'Dost')+' bula raha hai: '+type.value+' — '+msg.value;incomingEl=document.getElementById('incoming');incomingEl.style.display='block';navigator.vibrate&&navigator.vibrate([400,150,400,150,600])}
+function reply(r){document.getElementById('incoming').style.display='none';sent.textContent='Reply: '+r}
+me.value=localStorage.me||'';circle.value=localStorage.circle||'';render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
